@@ -1,0 +1,1408 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Breathe Free — Quit Smoking Companion</title>
+
+<!-- PWA Manifest -->
+<link rel="manifest" href="/manifest.json">
+
+<!-- Theme & Status Bar -->
+<meta name="theme-color" content="#111520">
+<meta name="msapplication-TileColor" content="#111520">
+<meta name="msapplication-TileImage" content="/icons/icon-144.png">
+
+<!-- iOS PWA Support -->
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Breathe Free">
+<link rel="apple-touch-icon" href="/icons/icon-192.png">
+<link rel="apple-touch-icon" sizes="152x152" href="/icons/icon-152.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/icons/icon-192.png">
+
+<!-- Favicon -->
+<link rel="icon" type="image/png" sizes="32x32" href="/icons/icon-96.png">
+<link rel="icon" type="image/png" sizes="16x16" href="/icons/icon-72.png">
+
+<!-- SEO / Share -->
+<meta name="description" content="Science-backed quit smoking companion. Track your recovery, ride out cravings, regain your health.">
+<meta name="mobile-web-app-capable" content="yes">
+
+<!-- Safe area insets for notched phones -->
+<style>
+  body { padding-top: env(safe-area-inset-top); padding-bottom: env(safe-area-inset-bottom); }
+</style>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap');
+
+  :root {
+    --smoke: #1a1f2e;
+    --deep: #111520;
+    --clear: #e8f4f8;
+    --breath: #7ecfed;
+    --life: #4ab89a;
+    --warn: #e8845a;
+    --gold: #f0c060;
+    --muted: #4a5568;
+    --card: #1f2638;
+    --border: #2a3245;
+    --text: #c8d8e8;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--deep);
+    color: var(--text);
+    font-family: 'Inter', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* BACKGROUND PARTICLES */
+  #bg-canvas {
+    position: fixed; top: 0; left: 0;
+    width: 100%; height: 100%;
+    pointer-events: none; z-index: 0;
+    opacity: 0.4;
+  }
+
+  .container {
+    max-width: 480px;
+    margin: 0 auto;
+    padding: 0 16px 80px;
+    position: relative; z-index: 1;
+  }
+
+  /* HEADER */
+  .header {
+    text-align: center;
+    padding: 32px 0 20px;
+  }
+  .header .eyebrow {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 3px;
+    color: var(--breath);
+    text-transform: uppercase;
+    opacity: 0.7;
+    margin-bottom: 8px;
+  }
+  .header h1 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 32px;
+    color: var(--clear);
+    letter-spacing: -0.5px;
+    line-height: 1.1;
+  }
+  .header h1 em {
+    font-style: italic;
+    color: var(--breath);
+  }
+
+  /* SETUP SCREEN */
+  #setup-screen {
+    padding: 24px 0;
+  }
+  .setup-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 28px 24px;
+  }
+  .setup-card h2 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 20px;
+    color: var(--clear);
+    margin-bottom: 6px;
+  }
+  .setup-card p {
+    font-size: 13px;
+    color: var(--muted);
+    margin-bottom: 24px;
+    line-height: 1.5;
+  }
+  .field {
+    margin-bottom: 16px;
+  }
+  .field label {
+    display: block;
+    font-size: 11px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--breath);
+    margin-bottom: 8px;
+    font-family: 'JetBrains Mono', monospace;
+  }
+  .field input {
+    width: 100%;
+    background: var(--deep);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    color: var(--clear);
+    font-size: 15px;
+    padding: 12px 14px;
+    font-family: 'Inter', sans-serif;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .field input:focus { border-color: var(--breath); }
+  .btn-primary {
+    width: 100%;
+    background: linear-gradient(135deg, var(--breath), var(--life));
+    border: none;
+    border-radius: 12px;
+    color: var(--deep);
+    font-size: 15px;
+    font-weight: 600;
+    padding: 14px;
+    cursor: pointer;
+    margin-top: 8px;
+    transition: opacity 0.2s, transform 0.1s;
+    font-family: 'Inter', sans-serif;
+  }
+  .btn-primary:hover { opacity: 0.9; }
+  .btn-primary:active { transform: scale(0.98); }
+
+  /* MAIN APP */
+  #main-app { display: none; }
+
+  /* QUIT TIMER */
+  .quit-timer-card {
+    background: linear-gradient(135deg, #162030, #1a2840);
+    border: 1px solid #2a4060;
+    border-radius: 20px;
+    padding: 28px 24px 24px;
+    margin: 16px 0;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .quit-timer-card::before {
+    content: '';
+    position: absolute;
+    top: -40px; right: -40px;
+    width: 140px; height: 140px;
+    background: radial-gradient(circle, rgba(126,207,237,0.12), transparent 70%);
+    pointer-events: none;
+  }
+  .quit-timer-card .label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 2.5px;
+    color: var(--breath);
+    text-transform: uppercase;
+    opacity: 0.7;
+    margin-bottom: 12px;
+  }
+  .time-display {
+    font-family: 'DM Serif Display', serif;
+    font-size: 42px;
+    color: var(--clear);
+    letter-spacing: -1px;
+    line-height: 1;
+    margin-bottom: 4px;
+  }
+  .time-sub {
+    font-size: 12px;
+    color: var(--muted);
+    margin-bottom: 20px;
+  }
+  .stats-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 12px;
+    margin-top: 4px;
+  }
+  .stat-box {
+    background: rgba(255,255,255,0.04);
+    border-radius: 10px;
+    padding: 12px 8px;
+  }
+  .stat-box .val {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 18px;
+    color: var(--life);
+    font-weight: 500;
+  }
+  .stat-box .key {
+    font-size: 9px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-top: 2px;
+  }
+
+  /* HEALTH MILESTONES */
+  .section-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: 18px;
+    color: var(--clear);
+    margin: 24px 0 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .section-title .dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--breath);
+    flex-shrink: 0;
+  }
+
+  .milestone-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .milestone {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 16px;
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    transition: border-color 0.3s;
+  }
+  .milestone.achieved {
+    border-color: var(--life);
+    background: linear-gradient(135deg, #1a2e28, #1f2638);
+  }
+  .milestone.next-up {
+    border-color: var(--breath);
+    background: linear-gradient(135deg, #162030, #1f2638);
+  }
+  .milestone-icon {
+    width: 36px; height: 36px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px;
+    flex-shrink: 0;
+    background: rgba(255,255,255,0.05);
+  }
+  .milestone.achieved .milestone-icon {
+    background: rgba(74,184,154,0.15);
+  }
+  .milestone.next-up .milestone-icon {
+    background: rgba(126,207,237,0.12);
+  }
+  .milestone-info h4 {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--clear);
+    margin-bottom: 2px;
+  }
+  .milestone-info p {
+    font-size: 11px;
+    color: var(--muted);
+    line-height: 1.4;
+  }
+  .milestone-time {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9px;
+    color: var(--muted);
+    margin-top: 4px;
+  }
+  .milestone.achieved .milestone-time { color: var(--life); }
+  .milestone.next-up .milestone-time { color: var(--breath); }
+
+  /* CRAVING TIMER */
+  .craving-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 24px;
+    margin: 8px 0;
+  }
+  .craving-card h3 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 18px;
+    color: var(--clear);
+    margin-bottom: 6px;
+  }
+  .craving-card .science-note {
+    font-size: 11px;
+    color: var(--muted);
+    margin-bottom: 20px;
+    line-height: 1.5;
+    padding: 10px 12px;
+    background: rgba(255,255,255,0.03);
+    border-radius: 8px;
+    border-left: 2px solid var(--breath);
+  }
+  .craving-timer-display {
+    text-align: center;
+    margin: 20px 0;
+  }
+  .craving-ring {
+    position: relative;
+    width: 140px; height: 140px;
+    margin: 0 auto 16px;
+  }
+  .craving-ring svg {
+    transform: rotate(-90deg);
+  }
+  .craving-ring .ring-bg {
+    fill: none;
+    stroke: var(--border);
+    stroke-width: 6;
+  }
+  .craving-ring .ring-fill {
+    fill: none;
+    stroke: var(--warn);
+    stroke-width: 6;
+    stroke-linecap: round;
+    stroke-dasharray: 376;
+    stroke-dashoffset: 0;
+    transition: stroke-dashoffset 1s linear, stroke 0.5s;
+  }
+  .craving-ring .ring-fill.cooling {
+    stroke: var(--life);
+  }
+  .craving-time-text {
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    text-align: center;
+  }
+  .craving-time-text .seconds {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 28px;
+    color: var(--clear);
+    line-height: 1;
+  }
+  .craving-time-text .label-s {
+    font-size: 9px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+  }
+  .craving-status {
+    font-size: 13px;
+    color: var(--muted);
+    margin-bottom: 4px;
+  }
+  .craving-status strong { color: var(--clear); }
+
+  .btn-craving {
+    width: 100%;
+    background: linear-gradient(135deg, #c0503a, var(--warn));
+    border: none;
+    border-radius: 12px;
+    color: white;
+    font-size: 14px;
+    font-weight: 600;
+    padding: 13px;
+    cursor: pointer;
+    transition: opacity 0.2s;
+    font-family: 'Inter', sans-serif;
+  }
+  .btn-craving:hover { opacity: 0.9; }
+  .btn-craving:disabled {
+    background: var(--border);
+    color: var(--muted);
+    cursor: default;
+    opacity: 1;
+  }
+
+  /* EXERCISES */
+  .exercise-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 8px;
+  }
+  .exercise-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 16px 14px;
+    cursor: pointer;
+    transition: border-color 0.2s, transform 0.15s;
+    text-align: center;
+  }
+  .exercise-card:hover {
+    border-color: var(--breath);
+    transform: translateY(-1px);
+  }
+  .exercise-card:active { transform: scale(0.97); }
+  .exercise-card.active {
+    border-color: var(--life);
+    background: linear-gradient(135deg, #162830, #1f2638);
+  }
+  .exercise-card .ex-icon { font-size: 24px; margin-bottom: 8px; }
+  .exercise-card h4 {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--clear);
+    margin-bottom: 3px;
+  }
+  .exercise-card p {
+    font-size: 10px;
+    color: var(--muted);
+    line-height: 1.4;
+  }
+
+  /* BREATHING EXERCISE */
+  #breathing-modal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(10,12,20,0.95);
+    z-index: 100;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    text-align: center;
+    padding: 32px;
+  }
+  #breathing-modal.open { display: flex; }
+  .breath-circle {
+    width: 160px; height: 160px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(126,207,237,0.3), rgba(74,184,154,0.1));
+    border: 2px solid var(--breath);
+    display: flex; align-items: center; justify-content: center;
+    margin: 0 auto 28px;
+    transition: transform 4s ease-in-out;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--clear);
+    letter-spacing: 1px;
+  }
+  .breath-circle.inhale {
+    transform: scale(1.4);
+    border-color: var(--breath);
+  }
+  .breath-circle.hold {
+    transform: scale(1.4);
+    border-color: var(--gold);
+  }
+  .breath-circle.exhale {
+    transform: scale(1);
+    border-color: var(--life);
+  }
+  .breath-instruction {
+    font-family: 'DM Serif Display', serif;
+    font-size: 28px;
+    color: var(--clear);
+    margin-bottom: 8px;
+  }
+  .breath-count {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 42px;
+    color: var(--breath);
+    margin: 12px 0;
+  }
+  .breath-cycle {
+    font-size: 12px;
+    color: var(--muted);
+    margin-bottom: 28px;
+  }
+  .btn-close-modal {
+    background: transparent;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    color: var(--muted);
+    padding: 10px 24px;
+    cursor: pointer;
+    font-size: 13px;
+    font-family: 'Inter', sans-serif;
+  }
+  .btn-close-modal:hover { border-color: var(--muted); color: var(--clear); }
+
+  /* MOTIVATION CARD */
+  .motivation-card {
+    background: linear-gradient(135deg, #1a2030, #1f2840);
+    border: 1px solid #2a3860;
+    border-radius: 16px;
+    padding: 22px 20px;
+    margin: 8px 0;
+    position: relative;
+    overflow: hidden;
+  }
+  .motivation-card::before {
+    content: '"';
+    position: absolute;
+    top: -10px; left: 16px;
+    font-family: 'DM Serif Display', serif;
+    font-size: 80px;
+    color: rgba(126,207,237,0.1);
+    line-height: 1;
+  }
+  .motivation-card p {
+    font-family: 'DM Serif Display', serif;
+    font-size: 16px;
+    color: var(--clear);
+    line-height: 1.5;
+    margin-bottom: 10px;
+    position: relative;
+    z-index: 1;
+  }
+  .motivation-card .source {
+    font-size: 10px;
+    color: var(--breath);
+    font-family: 'JetBrains Mono', monospace;
+    letter-spacing: 1px;
+  }
+  .btn-new-quote {
+    background: transparent;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--muted);
+    padding: 7px 14px;
+    font-size: 11px;
+    cursor: pointer;
+    margin-top: 12px;
+    font-family: 'Inter', sans-serif;
+    transition: all 0.2s;
+  }
+  .btn-new-quote:hover { border-color: var(--breath); color: var(--breath); }
+
+  /* MONEY SAVED */
+  .money-card {
+    background: linear-gradient(135deg, #1a2218, #1a2030);
+    border: 1px solid #2a4030;
+    border-radius: 16px;
+    padding: 20px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin: 8px 0;
+  }
+  .money-icon { font-size: 32px; }
+  .money-info h4 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 22px;
+    color: var(--gold);
+  }
+  .money-info p {
+    font-size: 11px;
+    color: var(--muted);
+    line-height: 1.4;
+  }
+
+  /* CRAVING LOG */
+  .log-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .log-item {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 14px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .log-item .log-time {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    color: var(--muted);
+  }
+  .log-item .log-outcome {
+    font-size: 11px;
+    color: var(--life);
+    font-weight: 500;
+  }
+  .log-item .log-outcome.failed { color: var(--warn); }
+
+  /* TABS */
+  .tabs {
+    display: flex;
+    gap: 6px;
+    margin: 16px 0 4px;
+    background: var(--card);
+    border-radius: 12px;
+    padding: 4px;
+  }
+  .tab {
+    flex: 1;
+    padding: 9px 6px;
+    border: none;
+    border-radius: 9px;
+    background: transparent;
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-family: 'Inter', sans-serif;
+  }
+  .tab.active {
+    background: var(--deep);
+    color: var(--clear);
+  }
+
+  .tab-content { display: none; }
+  .tab-content.active { display: block; }
+
+  /* RESET */
+  .btn-danger {
+    background: transparent;
+    border: 1px solid #3a2020;
+    border-radius: 10px;
+    color: #804040;
+    padding: 10px;
+    width: 100%;
+    font-size: 12px;
+    cursor: pointer;
+    margin-top: 12px;
+    font-family: 'Inter', sans-serif;
+    transition: all 0.2s;
+  }
+  .btn-danger:hover { border-color: var(--warn); color: var(--warn); }
+
+  /* STREAK */
+  .streak-bar {
+    display: flex;
+    gap: 4px;
+    margin-top: 8px;
+    flex-wrap: wrap;
+  }
+  .streak-day {
+    width: 28px; height: 28px;
+    border-radius: 6px;
+    background: var(--border);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 9px;
+    color: var(--muted);
+    font-family: 'JetBrains Mono', monospace;
+  }
+  .streak-day.done {
+    background: rgba(74,184,154,0.2);
+    border: 1px solid var(--life);
+    color: var(--life);
+  }
+  .streak-day.today {
+    background: rgba(126,207,237,0.15);
+    border: 1px solid var(--breath);
+    color: var(--breath);
+  }
+
+  /* URGE SURFING */
+  .urge-steps {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .urge-step {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 16px;
+    display: flex;
+    gap: 14px;
+    align-items: flex-start;
+  }
+  .step-num {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--breath);
+    background: rgba(126,207,237,0.1);
+    border-radius: 6px;
+    padding: 4px 8px;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+  .urge-step h4 {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--clear);
+    margin-bottom: 3px;
+  }
+  .urge-step p {
+    font-size: 11px;
+    color: var(--muted);
+    line-height: 1.5;
+  }
+</style>
+</head>
+<body>
+
+<canvas id="bg-canvas"></canvas>
+
+<div class="container">
+  <div class="header">
+    <div class="eyebrow">Your quit smoking companion</div>
+    <h1>Breathe <em>Free</em></h1>
+  </div>
+
+  <!-- SETUP SCREEN -->
+  <div id="setup-screen">
+    <div class="setup-card">
+      <h2>Let's start your journey</h2>
+      <p>Enter when you smoked your last cigarette and how many you were smoking per day. We'll track your recovery in real time.</p>
+      <div class="field">
+        <label>Date & time of last cigarette</label>
+        <input type="datetime-local" id="quit-time-input">
+      </div>
+      <div class="field">
+        <label>Cigarettes per day (before quitting)</label>
+        <input type="number" id="cpd-input" placeholder="e.g. 10" min="1" max="100">
+      </div>
+      <div class="field">
+        <label>Cost per pack (₹)</label>
+        <input type="number" id="cost-input" placeholder="e.g. 200" min="1">
+      </div>
+      <button class="btn-primary" onclick="startApp()">Start my quit journey →</button>
+    </div>
+  </div>
+
+  <!-- MAIN APP -->
+  <div id="main-app">
+
+    <!-- QUIT TIMER -->
+    <div class="quit-timer-card">
+      <div class="label">Smoke-free for</div>
+      <div class="time-display" id="time-display">0d 0h 0m</div>
+      <div class="time-sub" id="time-sub">Keep going — every minute matters</div>
+      <div class="stats-row">
+        <div class="stat-box">
+          <div class="val" id="cigs-avoided">0</div>
+          <div class="key">Not smoked</div>
+        </div>
+        <div class="stat-box">
+          <div class="val" id="money-saved-small">₹0</div>
+          <div class="key">Saved</div>
+        </div>
+        <div class="stat-box">
+          <div class="val" id="life-regained">0m</div>
+          <div class="key">Life regained</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TABS -->
+    <div class="tabs">
+      <button class="tab active" onclick="switchTab('health')">Health</button>
+      <button class="tab" onclick="switchTab('craving')">Craving</button>
+      <button class="tab" onclick="switchTab('tools')">Tools</button>
+      <button class="tab" onclick="switchTab('log')">Log</button>
+    </div>
+
+    <!-- TAB: HEALTH -->
+    <div id="tab-health" class="tab-content active">
+
+      <!-- MONEY SAVED -->
+      <div class="money-card">
+        <div class="money-icon">💰</div>
+        <div class="money-info">
+          <h4 id="money-big">₹0</h4>
+          <p>saved since you quit. Could be a new phone, a trip, something real.</p>
+        </div>
+      </div>
+
+      <!-- MILESTONES -->
+      <div class="section-title"><span class="dot"></span>Your body is healing</div>
+      <div class="milestone-list" id="milestone-list"></div>
+
+      <!-- STREAK -->
+      <div class="section-title" style="margin-top:20px;"><span class="dot"></span>Clean days</div>
+      <div class="streak-bar" id="streak-bar"></div>
+
+      <!-- MOTIVATION -->
+      <div class="section-title" style="margin-top:20px;"><span class="dot"></span>Science says</div>
+      <div class="motivation-card">
+        <p id="motivation-text"></p>
+        <div class="source" id="motivation-source"></div>
+        <button class="btn-new-quote" onclick="newQuote()">Next insight →</button>
+      </div>
+    </div>
+
+    <!-- TAB: CRAVING -->
+    <div id="tab-craving" class="tab-content">
+      <div class="craving-card" style="margin-top:8px;">
+        <h3>Ride out the wave</h3>
+        <div class="science-note">
+          🧠 <strong>Science fact:</strong> A nicotine craving lasts only 3–5 minutes and peaks at 90 seconds. Your brain releases dopamine the moment you resist — you're literally rewiring yourself.
+        </div>
+        <div class="craving-timer-display">
+          <div class="craving-ring">
+            <svg width="140" height="140" viewBox="0 0 140 140">
+              <circle class="ring-bg" cx="70" cy="70" r="60"/>
+              <circle class="ring-fill" id="craving-ring-fill" cx="70" cy="70" r="60"/>
+            </svg>
+            <div class="craving-time-text">
+              <div class="seconds" id="craving-seconds">5:00</div>
+              <div class="label-s" id="craving-label-s">ready</div>
+            </div>
+          </div>
+          <div class="craving-status" id="craving-status">Tap when a craving hits. <strong>You can beat it.</strong></div>
+        </div>
+        <button class="btn-craving" id="craving-btn" onclick="startCravingTimer()">🔥 I'm having a craving</button>
+      </div>
+
+      <!-- URGE SURFING -->
+      <div class="section-title" style="margin-top:20px;"><span class="dot"></span>While you wait — urge surfing</div>
+      <div class="urge-steps">
+        <div class="urge-step">
+          <span class="step-num">01</span>
+          <div>
+            <h4>Notice it, name it</h4>
+            <p>Say to yourself: "I'm having a craving." Labeling the experience activates your prefrontal cortex and reduces its intensity.</p>
+          </div>
+        </div>
+        <div class="urge-step">
+          <span class="step-num">02</span>
+          <div>
+            <h4>Observe without acting</h4>
+            <p>Feel where the craving lives in your body — chest, throat, hands. You're watching a wave, not drowning in it.</p>
+          </div>
+        </div>
+        <div class="urge-step">
+          <span class="step-num">03</span>
+          <div>
+            <h4>Breathe through it</h4>
+            <p>Slow exhale. The urge peaks, then fades. Every time you surf it, the next wave is smaller.</p>
+          </div>
+        </div>
+        <div class="urge-step">
+          <span class="step-num">04</span>
+          <div>
+            <h4>Log the win</h4>
+            <p>Every craving you outlast is proof your brain is changing. Log it in the Log tab to see your strength build.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB: TOOLS -->
+    <div id="tab-tools" class="tab-content">
+      <div class="section-title" style="margin-top:8px;"><span class="dot"></span>Craving crushers</div>
+      <div class="exercise-grid">
+        <div class="exercise-card" onclick="openBreathing()">
+          <div class="ex-icon">🌬️</div>
+          <h4>4-7-8 Breathing</h4>
+          <p>Activates vagus nerve, kills craving in 60s</p>
+        </div>
+        <div class="exercise-card" onclick="startColdWater()">
+          <div class="ex-icon">💧</div>
+          <h4>Cold Water Trick</h4>
+          <p>Drink a full glass slowly. Resets oral fixation</p>
+        </div>
+        <div class="exercise-card" onclick="startWalk()">
+          <div class="ex-icon">🚶</div>
+          <h4>5-Min Walk</h4>
+          <p>Raises dopamine faster than a cigarette would</p>
+        </div>
+        <div class="exercise-card" onclick="startJawExercise()">
+          <div class="ex-icon">🤲</div>
+          <h4>Hand Grip</h4>
+          <p>Squeeze fists 10× — channels the oral-motor urge</p>
+        </div>
+        <div class="exercise-card" onclick="startMindfulness()">
+          <div class="ex-icon">🧘</div>
+          <h4>Body Scan</h4>
+          <p>60-second mindfulness, proven to reduce craving intensity</p>
+        </div>
+        <div class="exercise-card" onclick="startCounting()">
+          <div class="ex-icon">🔢</div>
+          <h4>Count Backwards</h4>
+          <p>From 300 by 3s — hijacks working memory from craving</p>
+        </div>
+      </div>
+
+      <div class="section-title" style="margin-top:20px;"><span class="dot"></span>Your why</div>
+      <div class="motivation-card">
+        <p id="why-text">Every cigarette you don't smoke is a vote for the person you're becoming.</p>
+        <div class="source">MOTIVATION REMINDER</div>
+      </div>
+
+      <button class="btn-danger" onclick="resetApp()">↺ Reset — I'm starting over from now</button>
+    </div>
+
+    <!-- TAB: LOG -->
+    <div id="tab-log" class="tab-content">
+      <div style="margin-top:8px; display:flex; gap:10px; margin-bottom:12px;">
+        <button class="btn-primary" style="font-size:13px; padding:11px;" onclick="logCraving('beat')">✓ Beat a craving</button>
+        <button class="btn-primary" style="font-size:13px; padding:11px; background: linear-gradient(135deg, #804040, var(--warn));" onclick="logCraving('slip')">⚠ Slipped — reset</button>
+      </div>
+      <div class="section-title"><span class="dot"></span>Craving history</div>
+      <div class="log-list" id="craving-log-list">
+        <div style="font-size:12px; color:var(--muted); text-align:center; padding:20px 0;">No cravings logged yet. You're doing great!</div>
+      </div>
+    </div>
+
+  </div><!-- /main-app -->
+</div><!-- /container -->
+
+<!-- BREATHING MODAL -->
+<div id="breathing-modal">
+  <div class="breath-circle" id="breath-circle">Breathe</div>
+  <div class="breath-instruction" id="breath-instruction">Inhale</div>
+  <div class="breath-count" id="breath-count">4</div>
+  <div class="breath-cycle" id="breath-cycle">Cycle 1 of 4</div>
+  <button class="btn-close-modal" onclick="closeBreathing()">Stop exercise</button>
+</div>
+
+<script>
+// ---- STATE ----
+let state = {};
+let timerInterval, cravingInterval, breathInterval;
+let cravingActive = false;
+let breathPhase = 0, breathCounter = 0, breathCycle = 0;
+const BREATH_CYCLES = 4;
+const CRAVING_DURATION = 300; // 5 min
+let cravingSecondsLeft = CRAVING_DURATION;
+let quoteIndex = 0;
+
+const MILESTONES = [
+  { time: 20*60, icon: '❤️', title: 'Heart rate drops', desc: 'Blood pressure and heart rate fall to normal levels within 20 minutes of stopping.', label: '20 min', science: 'AHA, 2023' },
+  { time: 8*3600, icon: '🫁', title: 'CO clears your blood', desc: 'Carbon monoxide is fully cleared from your bloodstream. Oxygen levels return to normal.', label: '8 hrs', science: 'NHS' },
+  { time: 24*3600, icon: '💛', title: 'Heart attack risk drops', desc: 'After just one day, your risk of a heart attack starts to fall measurably.', label: '24 hrs', science: 'BHF' },
+  { time: 48*3600, icon: '👃', title: 'Smell & taste return', desc: 'Nerve endings begin regrowing. Food will start tasting better.', label: '48 hrs', science: 'Healthline' },
+  { time: 72*3600, icon: '🌬️', title: 'Breathing is easier', desc: 'Bronchial tubes relax. Lung capacity increases by up to 30%.', label: '3 days', science: 'NHS' },
+  { time: 14*24*3600, icon: '🏃', title: 'Circulation improved', desc: 'Circulation has improved. Walking becomes noticeably easier.', label: '2 weeks', science: 'CDC' },
+  { time: 30*24*3600, icon: '🌿', title: 'Cilia regrow', desc: 'Tiny lung hairs that clean mucus and fight infection have regrown.', label: '1 month', science: 'CDC' },
+  { time: 90*24*3600, icon: '🏋️', title: 'Lung function +30%', desc: 'Lung function increases by up to 30%. Coughing and breathlessness reduce significantly.', label: '3 months', science: 'BMJ' },
+  { time: 365*24*3600, icon: '💪', title: 'Heart disease risk halved', desc: 'Your risk of coronary heart disease is now half that of a smoker.', label: '1 year', science: 'WHO' },
+  { time: 5*365*24*3600, icon: '🌟', title: 'Stroke risk = non-smoker', desc: 'Stroke risk is now the same as someone who has never smoked.', label: '5 years', science: 'Surgeon General' },
+];
+
+const QUOTES = [
+  { text: "Nicotine cravings last an average of 3–5 minutes. You only need to outlast 300 seconds to win.", source: "JOURNAL OF SUBSTANCE ABUSE TREATMENT" },
+  { text: "Smokers who quit before 40 reduce their risk of death from smoking-related illness by 90%.", source: "LANCET, 2012" },
+  { text: "Cold turkey is the most effective method — 3× more likely to succeed than gradual reduction.", source: "BMJ, 2016" },
+  { text: "After quitting, the brain's nicotine receptors return to non-smoker levels within 3 months.", source: "DRUG & ALCOHOL DEPENDENCE" },
+  { text: "Exercise reduces withdrawal symptoms by 50% in the first week. Even a 5-minute walk helps.", source: "ADDICTION JOURNAL, 2019" },
+  { text: "People who view themselves as 'non-smokers' rather than 'quitters' are 3× more likely to stay quit.", source: "IDENTITY-BASED HABIT RESEARCH" },
+  { text: "Deep breathing activates the parasympathetic nervous system, directly suppressing nicotine cravings within 60 seconds.", source: "BEHAVIOURAL PHARMACOLOGY" },
+  { text: "Every cigarette you don't smoke saves roughly 11 minutes of life. This moment is worth fighting for.", source: "BMJ STUDY ON LIFE EXPECTANCY" },
+];
+
+// ---- INIT ----
+window.onload = function() {
+  const saved = localStorage.getItem('breathefree_state');
+  if (saved) {
+    state = JSON.parse(saved);
+    showApp();
+    startMainTimer();
+    renderMilestones();
+    renderStreak();
+    renderLog();
+    renderMoney();
+    newQuote();
+  } else {
+    const now = new Date();
+    now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
+    document.getElementById('quit-time-input').value = now.toISOString().slice(0,16);
+    document.getElementById('cpd-input').value = '';
+    document.getElementById('cost-input').value = '200';
+    newQuote();
+  }
+  drawBgCanvas();
+};
+
+function saveState() {
+  localStorage.setItem('breathefree_state', JSON.stringify(state));
+}
+
+function startApp() {
+  const quitTime = document.getElementById('quit-time-input').value;
+  const cpd = parseInt(document.getElementById('cpd-input').value) || 10;
+  const costPerPack = parseFloat(document.getElementById('cost-input').value) || 200;
+  if (!quitTime) { alert('Please enter your quit time'); return; }
+  state = {
+    quitTime: new Date(quitTime).getTime(),
+    cpd,
+    costPerPack,
+    cravingLog: [],
+    startDate: new Date(quitTime).toDateString()
+  };
+  saveState();
+  showApp();
+  startMainTimer();
+  renderMilestones();
+  renderStreak();
+  renderLog();
+  renderMoney();
+}
+
+function showApp() {
+  document.getElementById('setup-screen').style.display = 'none';
+  document.getElementById('main-app').style.display = 'block';
+}
+
+// ---- MAIN TIMER ----
+function startMainTimer() {
+  if (timerInterval) clearInterval(timerInterval);
+  updateMainTimer();
+  timerInterval = setInterval(updateMainTimer, 1000);
+}
+
+function updateMainTimer() {
+  const elapsed = Date.now() - state.quitTime;
+  if (elapsed < 0) {
+    document.getElementById('time-display').textContent = 'Countdown...';
+    return;
+  }
+  const d = Math.floor(elapsed / 86400000);
+  const h = Math.floor((elapsed % 86400000) / 3600000);
+  const m = Math.floor((elapsed % 3600000) / 60000);
+  const s = Math.floor((elapsed % 60000) / 1000);
+  document.getElementById('time-display').textContent = d > 0 ? `${d}d ${h}h ${m}m` : `${h}h ${m}m ${s}s`;
+
+  const tips = [
+    "Every minute is a win. You're doing it.",
+    "Cravings can't hurt you — only lighting up can.",
+    "Your lungs are healing right now.",
+    "3 days clean: the hardest part is behind you.",
+    "You're stronger than any cigarette."
+  ];
+  const tip = tips[Math.floor(Date.now()/30000) % tips.length];
+  document.getElementById('time-sub').textContent = tip;
+
+  // Stats
+  const elapsedHours = elapsed / 3600000;
+  const cigsAvoided = Math.floor(elapsedHours / 24 * state.cpd);
+  document.getElementById('cigs-avoided').textContent = cigsAvoided;
+
+  const costPerCig = (state.costPerPack / 20);
+  const moneySaved = (cigsAvoided * costPerCig).toFixed(0);
+  document.getElementById('money-saved-small').textContent = '₹' + moneySaved;
+  document.getElementById('money-big').textContent = '₹' + moneySaved;
+
+  // Life regained: each cig = ~11 min
+  const lifeMin = cigsAvoided * 11;
+  const lifeDisplay = lifeMin >= 60 ? `${Math.floor(lifeMin/60)}h` : `${lifeMin}m`;
+  document.getElementById('life-regained').textContent = lifeDisplay;
+
+  // Update milestones dynamically
+  renderMilestones();
+}
+
+// ---- MILESTONES ----
+function renderMilestones() {
+  const elapsed = (Date.now() - state.quitTime) / 1000;
+  const container = document.getElementById('milestone-list');
+  let nextFound = false;
+  let html = '';
+  for (const m of MILESTONES) {
+    const done = elapsed >= m.time;
+    const isNext = !done && !nextFound;
+    if (isNext) nextFound = true;
+    const cls = done ? 'achieved' : (isNext ? 'next-up' : '');
+    const timeLabel = done ? '✓ Achieved' : (isNext ? 'Up next → ' + m.label : m.label);
+    html += `<div class="milestone ${cls}">
+      <div class="milestone-icon">${m.icon}</div>
+      <div class="milestone-info">
+        <h4>${m.title}</h4>
+        <p>${m.desc}</p>
+        <div class="milestone-time">${timeLabel} · ${m.science}</div>
+      </div>
+    </div>`;
+  }
+  container.innerHTML = html;
+}
+
+// ---- STREAK ----
+function renderStreak() {
+  const quitDate = new Date(state.quitTime);
+  quitDate.setHours(0,0,0,0);
+  const today = new Date();
+  today.setHours(0,0,0,0);
+  const days = Math.floor((today - quitDate) / 86400000) + 1;
+  const show = Math.min(days, 14);
+  let html = '';
+  for (let i = 0; i < show; i++) {
+    const d = new Date(quitDate.getTime() + i * 86400000);
+    const label = d.toLocaleDateString('en', {weekday:'narrow'});
+    const isToday = d.getTime() === today.getTime();
+    html += `<div class="streak-day ${isToday ? 'today' : 'done'}">${label}</div>`;
+  }
+  document.getElementById('streak-bar').innerHTML = html;
+}
+
+// ---- MONEY ----
+function renderMoney() {}
+
+// ---- CRAVING TIMER ----
+function startCravingTimer() {
+  if (cravingActive) return;
+  cravingActive = true;
+  cravingSecondsLeft = CRAVING_DURATION;
+  const btn = document.getElementById('craving-btn');
+  btn.disabled = true;
+  btn.textContent = '⏱ Riding it out...';
+  document.getElementById('craving-status').innerHTML = '<strong>Hold on.</strong> This craving will peak and pass in under 5 minutes.';
+
+  const ring = document.getElementById('craving-ring-fill');
+  const circumference = 376;
+  ring.classList.remove('cooling');
+
+  if (cravingInterval) clearInterval(cravingInterval);
+  cravingInterval = setInterval(() => {
+    cravingSecondsLeft--;
+    const min = Math.floor(cravingSecondsLeft / 60);
+    const sec = cravingSecondsLeft % 60;
+    document.getElementById('craving-seconds').textContent = min + ':' + sec.toString().padStart(2,'0');
+
+    const progress = cravingSecondsLeft / CRAVING_DURATION;
+    ring.style.strokeDashoffset = circumference * progress;
+
+    // Color shift after halfway
+    if (cravingSecondsLeft <= CRAVING_DURATION / 2) {
+      ring.classList.add('cooling');
+    }
+
+    if (cravingSecondsLeft <= 0) {
+      clearInterval(cravingInterval);
+      cravingActive = false;
+      document.getElementById('craving-seconds').textContent = '✓';
+      document.getElementById('craving-label-s').textContent = 'WON';
+      document.getElementById('craving-status').innerHTML = '🎉 <strong>You beat it!</strong> That craving is gone. Your brain just got stronger.';
+      btn.disabled = false;
+      btn.textContent = '🔥 I\'m having a craving';
+      ring.style.strokeDashoffset = 0;
+      logCraving('beat');
+    }
+  }, 1000);
+}
+
+// ---- LOG ----
+function logCraving(type) {
+  if (!state.cravingLog) state.cravingLog = [];
+  state.cravingLog.unshift({ time: Date.now(), type });
+  saveState();
+  renderLog();
+  if (type === 'slip') {
+    state.quitTime = Date.now();
+    saveState();
+    alert("It's okay. Every quit attempt teaches you more. Your new quit time is set to right now. Keep going.");
+    updateMainTimer();
+    renderMilestones();
+    renderStreak();
+  }
+}
+
+function renderLog() {
+  const container = document.getElementById('craving-log-list');
+  if (!state.cravingLog || state.cravingLog.length === 0) {
+    container.innerHTML = '<div style="font-size:12px; color:var(--muted); text-align:center; padding:20px 0;">No cravings logged yet.</div>';
+    return;
+  }
+  container.innerHTML = state.cravingLog.slice(0,20).map(entry => {
+    const d = new Date(entry.time);
+    const timeStr = d.toLocaleDateString('en-IN', {day:'numeric', month:'short'}) + ' ' + d.toLocaleTimeString('en-IN', {hour:'2-digit', minute:'2-digit'});
+    return `<div class="log-item">
+      <span class="log-time">${timeStr}</span>
+      <span class="log-outcome ${entry.type === 'slip' ? 'failed' : ''}">${entry.type === 'beat' ? '✓ Beat it' : '⚠ Slipped'}</span>
+    </div>`;
+  }).join('');
+}
+
+// ---- BREATHING ----
+const BREATH_PHASES = [
+  { label: 'Inhale', duration: 4, class: 'inhale' },
+  { label: 'Hold', duration: 7, class: 'hold' },
+  { label: 'Exhale', duration: 8, class: 'exhale' },
+];
+
+function openBreathing() {
+  document.getElementById('breathing-modal').classList.add('open');
+  breathCycle = 0;
+  startBreathPhase(0, BREATH_CYCLES);
+}
+
+function startBreathPhase(phaseIdx, totalCycles) {
+  if (breathCycle >= totalCycles) {
+    closeBreathing();
+    return;
+  }
+  const phase = BREATH_PHASES[phaseIdx];
+  const circle = document.getElementById('breath-circle');
+  const instruction = document.getElementById('breath-instruction');
+  const count = document.getElementById('breath-count');
+  const cycleEl = document.getElementById('breath-cycle');
+
+  circle.className = 'breath-circle ' + phase.class;
+  instruction.textContent = phase.label;
+  count.textContent = phase.duration;
+  cycleEl.textContent = `Cycle ${breathCycle + 1} of ${totalCycles}`;
+  circle.textContent = phase.label;
+
+  let t = phase.duration;
+  if (breathInterval) clearInterval(breathInterval);
+  breathInterval = setInterval(() => {
+    t--;
+    count.textContent = t;
+    if (t <= 0) {
+      clearInterval(breathInterval);
+      const nextPhase = (phaseIdx + 1) % BREATH_PHASES.length;
+      if (nextPhase === 0) breathCycle++;
+      startBreathPhase(nextPhase, totalCycles);
+    }
+  }, 1000);
+}
+
+function closeBreathing() {
+  if (breathInterval) clearInterval(breathInterval);
+  document.getElementById('breathing-modal').classList.remove('open');
+}
+
+// ---- OTHER TOOLS ----
+function startColdWater() {
+  alert('💧 Go get a full glass of cold water. Drink it slowly — one sip at a time. The temperature and act of swallowing redirect your brain\'s craving signal. Come back when you\'re done.');
+}
+function startWalk() {
+  alert('🚶 Get up and take a 5-minute walk — even just pacing works.\n\nWhy it works: Walking increases dopamine and endorphins faster than nicotine would. By the time you return, the craving will have peaked and faded.');
+}
+function startJawExercise() {
+  alert('🤲 Squeeze both fists as hard as you can. Hold for 5 seconds. Release. Repeat 10 times.\n\nThis channels the oral-motor tension from nicotine craving into your hands instead.');
+}
+function startMindfulness() {
+  alert('🧘 Body scan — 60 seconds:\n\n1. Close your eyes.\n2. Feel your feet on the ground.\n3. Scan slowly upward — legs, stomach, chest, shoulders.\n4. Where is the craving? Chest? Throat? Watch it without feeding it.\n5. Breathe out slowly.\n\nThe craving is just a sensation. It cannot hurt you.');
+}
+function startCounting() {
+  alert('🔢 Count backwards from 300 by 3s:\n\n300, 297, 294...\n\nThis task occupies working memory so completely that craving thoughts cannot coexist with it. Go!');
+}
+
+// ---- QUOTES ----
+function newQuote() {
+  const q = QUOTES[quoteIndex % QUOTES.length];
+  quoteIndex++;
+  document.getElementById('motivation-text').textContent = q.text;
+  document.getElementById('motivation-source').textContent = q.source;
+}
+
+// ---- TABS ----
+function switchTab(name) {
+  document.querySelectorAll('.tab').forEach((t,i) => {
+    const names = ['health','craving','tools','log'];
+    t.classList.toggle('active', names[i] === name);
+  });
+  document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+  document.getElementById('tab-' + name).classList.add('active');
+}
+
+// ---- RESET ----
+function resetApp() {
+  if (confirm('Reset your quit journey? This will clear all data.')) {
+    localStorage.removeItem('breathefree_state');
+    location.reload();
+  }
+}
+
+// ---- SERVICE WORKER REGISTRATION ----
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('/sw.js').then(reg => {
+      console.log('SW registered:', reg.scope);
+      reg.addEventListener('updatefound', () => {
+        const newWorker = reg.installing;
+        newWorker.addEventListener('statechange', () => {
+          if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
+            showUpdateBanner();
+          }
+        });
+      });
+    }).catch(err => console.log('SW registration failed:', err));
+  });
+}
+
+function showUpdateBanner() {
+  const banner = document.createElement('div');
+  banner.style.cssText = 'position:fixed;bottom:16px;left:16px;right:16px;background:#1f2638;border:1px solid #4ab89a;border-radius:12px;padding:14px 16px;z-index:999;display:flex;justify-content:space-between;align-items:center;font-size:13px;color:#c8d8e8;';
+  banner.innerHTML = '<span>🔄 New version available</span><button onclick="location.reload()" style="background:#4ab89a;border:none;border-radius:8px;color:#111520;padding:6px 14px;font-weight:600;cursor:pointer;font-size:12px;">Update</button>';
+  document.body.appendChild(banner);
+}
+
+// ---- INSTALL PROMPT (Add to Home Screen) ----
+let deferredInstallPrompt = null;
+window.addEventListener('beforeinstallprompt', e => {
+  e.preventDefault();
+  deferredInstallPrompt = e;
+  setTimeout(() => {
+    if (deferredInstallPrompt && !window.matchMedia('(display-mode: standalone)').matches) {
+      showInstallBanner();
+    }
+  }, 5000);
+});
+
+function showInstallBanner() {
+  if (document.getElementById('install-banner')) return;
+  const banner = document.createElement('div');
+  banner.id = 'install-banner';
+  banner.style.cssText = 'position:fixed;bottom:16px;left:16px;right:16px;background:#162030;border:1px solid #2a4060;border-radius:12px;padding:14px 16px;z-index:999;display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:13px;color:#c8d8e8;box-shadow:0 4px 20px rgba(0,0,0,0.4);';
+  banner.innerHTML = `
+    <div style="flex:1;">
+      <div style="font-weight:600;color:#e8f4f8;margin-bottom:2px;">Install Breathe Free</div>
+      <div style="font-size:11px;color:#4a5568;">Add to home screen for offline use</div>
+    </div>
+    <button id="install-btn" style="background:linear-gradient(135deg,#7ecfed,#4ab89a);border:none;border-radius:8px;color:#111520;padding:8px 14px;font-weight:600;cursor:pointer;font-size:12px;white-space:nowrap;">Install</button>
+    <button onclick="document.getElementById('install-banner').remove()" style="background:transparent;border:none;color:#4a5568;cursor:pointer;font-size:18px;padding:0 4px;">×</button>
+  `;
+  document.body.appendChild(banner);
+  document.getElementById('install-btn').addEventListener('click', async () => {
+    if (!deferredInstallPrompt) return;
+    deferredInstallPrompt.prompt();
+    const result = await deferredInstallPrompt.userChoice;
+    deferredInstallPrompt = null;
+    banner.remove();
+  });
+}
+
+window.addEventListener('appinstalled', () => {
+  deferredInstallPrompt = null;
+  const b = document.getElementById('install-banner');
+  if (b) b.remove();
+});
+
+// ---- URL SHORTCUT HANDLING ----
+window.addEventListener('DOMContentLoaded', () => {
+  const params = new URLSearchParams(window.location.search);
+  const tab = params.get('tab');
+  if (tab && ['health','craving','tools','log'].includes(tab)) {
+    const trySwitch = setInterval(() => {
+      if (document.getElementById('main-app').style.display !== 'none') {
+        switchTab(tab);
+        if (tab === 'craving') setTimeout(startCravingTimer, 500);
+        clearInterval(trySwitch);
+      }
+    }, 200);
+  }
+});
+
+// ---- BG CANVAS ----
+function drawBgCanvas() {
+  const canvas = document.getElementById('bg-canvas');
+  const ctx = canvas.getContext('2d');
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+  const particles = [];
+  for (let i = 0; i < 40; i++) {
+    particles.push({
+      x: Math.random() * canvas.width,
+      y: Math.random() * canvas.height,
+      r: Math.random() * 1.5 + 0.3,
+      dx: (Math.random() - 0.5) * 0.2,
+      dy: -Math.random() * 0.3 - 0.1,
+      alpha: Math.random() * 0.4 + 0.1,
+      color: Math.random() > 0.5 ? '126,207,237' : '74,184,154'
+    });
+  }
+  function animate() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    for (const p of particles) {
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(${p.color},${p.alpha})`;
+      ctx.fill();
+      p.x += p.dx;
+      p.y += p.dy;
+      if (p.y < -5) p.y = canvas.height + 5;
+      if (p.x < 0) p.x = canvas.width;
+      if (p.x > canvas.width) p.x = 0;
+    }
+    requestAnimationFrame(animate);
+  }
+  animate();
+}
+</script>
+</body>
+</html>
